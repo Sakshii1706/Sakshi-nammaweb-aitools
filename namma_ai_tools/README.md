@@ -24,11 +24,39 @@ pip install -r requirements.txt
 streamlit run quiz_app.py
 ```
 
+
 Deployment notes
-- Do NOT commit API keys to GitHub. When deploying to Streamlit Community Cloud, set `GEMINI_API_KEY` or `GEN_API_KEY` in the app's Secrets.
-- If you enable Gemini, make sure `google-generativeai` is available in `requirements.txt` and the model name in the code matches the one you want to use.
+- Do NOT commit API keys to GitHub. Use Streamlit's Secrets or a local `secrets.toml`.
+- When deploying to Streamlit Community Cloud (https://share.streamlit.io):
+	1. Create a GitHub repository and push this project.
+	2. In Streamlit, click "New app", connect your GitHub repo and choose the branch and file `namma_ai_tools/quiz_app.py`.
+	3. Add Secrets in the app settings for any API keys (for Gemini use `GEMINI_API_KEY` or `GEN_API_KEY`).
+	4. Set the app's Python packages via `requirements.txt` in the repo.
+
+Local secrets (for development)
+- Create a local file at `%userprofile%\\.streamlit\\secrets.toml` (Windows) or `~/.streamlit/secrets.toml` (Linux/macOS) with:
+
+```toml
+[general]
+GEMINI_API_KEY = "your_key_here"
+```
+
+or use environment variables when running locally.
+
+Streamlit Cloud notes
+- Streamlit will install dependencies from `requirements.txt`. Make sure `google-generativeai` is listed if you plan to use Gemini.
+- On Streamlit Cloud's app page, open "Settings" → "Secrets" and paste your API key as `GEMINI_API_KEY`.
+
+README: deployment commands (example)
+
+```bash
+# create repo locally and push (replace <your-github-url>)
+git remote add origin https://github.com/<your-username>/sakshi-nammaweb-ai-tools.git
+git branch -M main
+git push -u origin main
+```
 
 Next steps
-- Improve question quality using a stronger prompt to Gemini
-- Add flashcard exports and spaced-repetition scheduling
-- Add audio readout using `gtts` or `edge-tts`
+- Improve question quality using a stronger prompt to Gemini.
+- Add spaced-repetition flashcards and per-question timers.
+- Polish TTS voices and add a "play all" option.

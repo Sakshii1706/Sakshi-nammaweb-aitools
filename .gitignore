@@ -1,0 +1,17 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.streamlit/
+namma_ai_tools/sample.pdf
+*.sqlite3
+env/
+*.env
+secrets.toml
+*.log
+/.vscode/
+/.idea/
+.streamlit/secrets.toml
+__pycache__/
+*.pyc

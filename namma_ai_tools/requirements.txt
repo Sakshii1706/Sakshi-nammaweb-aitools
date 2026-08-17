@@ -1,6 +1,5 @@
 streamlit
 pdfplumber
 PyPDF2
-google-generativeai
-gtts
+google-genai
 reportlab
