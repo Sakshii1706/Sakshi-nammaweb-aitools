@@ -1,0 +1,6 @@
+streamlit
+pdfplumber
+PyPDF2
+google-generativeai
+gtts
+reportlab
