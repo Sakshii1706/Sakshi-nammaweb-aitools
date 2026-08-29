@@ -3600,6 +3600,12 @@ def wait_for_gemini_slot():
         _last_gemini_request_time = time.monotonic()
 
 
+def sleep_backoff(attempt):
+    import time
+    delay = min(2 ** (attempt - 1), 8)
+    time.sleep(delay)
+
+
 def gemini_generate(
     prompt,
     schema,
