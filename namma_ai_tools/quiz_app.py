@@ -3584,7 +3584,12 @@ STRICT RULES:
 9. Do not invent facts.
 10. Never output replacement characters such as � or ▯.
 11. Return exactly {count} cards for every SOURCE_ID.
-12. Return ONLY the JSON object.
+12. Return exactly ONE JSON OBJECT at the root.
+13. The root object MUST contain an "items" array.
+14. NEVER return an array as the root JSON value.
+15. NEVER wrap the object inside another array.
+16. Each element of "items" MUST be one complete flashcard object.
+17. Do not output any text before or after the JSON.
 
 SOURCE CONTENT:
 {''.join(blocks)}
@@ -3983,7 +3988,8 @@ def groq_generate(
     prompt,
     schema,
     api_key,
-    max_completion_tokens=MAX_COMPLETION_TOKENS
+    max_completion_tokens=MAX_COMPLETION_TOKENS,
+    use_json_object=False
 ):
     """Generate structured JSON using the verified Groq model."""
 
@@ -4032,14 +4038,20 @@ def groq_generate(
                 reasoning_effort="low",
                 temperature=0.1,
                 max_completion_tokens=max_completion_tokens,
-                response_format={
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": "namma_generation",
-                        "strict": True,
-                        "schema": groq_schema,
-                    },
-                },
+                response_format=(
+                    {
+                        "type": "json_object"
+                    }
+                    if use_json_object
+                    else {
+                        "type": "json_schema",
+                        "json_schema": {
+                            "name": "namma_generation",
+                            "strict": True,
+                            "schema": groq_schema,
+                        },
+                    }
+                ),
             )
 
             content = completion.choices[0].message.content
@@ -4051,6 +4063,25 @@ def groq_generate(
                 )
 
             result = json.loads(content)
+
+            # Flashcard JSON mode can occasionally return:
+            # [{"items": [...]}]
+            # instead of:
+            # {"items": [...]}
+            # Safely unwrap that single wrapper. The actual
+            # flashcard objects are still validated later by
+            # normalize_flashcard().
+            if use_json_object and isinstance(result, list):
+                if (
+                    len(result) == 1
+                    and isinstance(result[0], dict)
+                    and isinstance(result[0].get("items"), list)
+                ):
+                    runtime_log(
+                        "Groq flashcard JSON wrapper detected; "
+                        "unwrapping single-item root array."
+                    )
+                    result = result[0]
 
             if not isinstance(result, dict):
                 raise RuntimeError(
@@ -4156,7 +4187,8 @@ def generate_ai(
     requested_provider,
     config,
     allow_groq_fallback=True,
-    groq_completion_tokens=MAX_COMPLETION_TOKENS
+    groq_completion_tokens=MAX_COMPLETION_TOKENS,
+    groq_json_object=False
 ):
     if isinstance(prompt, dict):
         prompts = prompt
@@ -4230,7 +4262,8 @@ def generate_ai(
                     ),
                     schema,
                     config.get("groq_key", ""),
-                    max_completion_tokens=groq_completion_tokens
+                    max_completion_tokens=groq_completion_tokens,
+                    use_json_object=groq_json_object
                 )
 
             return result, provider
@@ -4662,7 +4695,8 @@ def generate_batch(
         allow_groq_fallback=True,
         groq_completion_tokens=completion_tokens_for_count(
             count
-        )
+        ),
+        groq_json_object=(mode == "Flashcards")
     )
 
     items = (
