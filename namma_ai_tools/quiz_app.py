@@ -1,4 +1,5 @@
-import io
+
+import base64
 import os
 import re
 import json
@@ -808,9 +809,19 @@ st.markdown(
         width: 44px !important;
         height: 44px !important;
         border-radius: 14px !important;
-        background: linear-gradient(145deg, #8878ff 0%, #6252d7 100%) !important;
-        box-shadow: 0 10px 28px rgba(101,84,220,.28) !important;
-        letter-spacing: -.04em !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .nm-brand-mark img {
+        width: 44px !important;
+        height: 44px !important;
+        object-fit: contain !important;
+        display: block !important;
     }
 
     .nm-brand-name {
@@ -5353,6 +5364,40 @@ def make_flashcards_pdf(cards):
 
 
 # ============================================================
+# LOGO HELPER — presentation-only fix
+# ============================================================
+
+def get_nammaweb_logo_html():
+    """
+    Embed the existing local logo as a data URI so Streamlit's
+    HTML renderer does not try to resolve assets/... as a web URL.
+    No generation/state/UI workflow is changed.
+    """
+    candidates = [
+        Path(__file__).resolve().parent / "assets" / "nammaweb_logo_mark.png",
+        Path.cwd() / "assets" / "nammaweb_logo_mark.png",
+    ]
+
+    logo_path = next((p for p in candidates if p.is_file()), None)
+
+    if logo_path:
+        try:
+            encoded = base64.b64encode(
+                logo_path.read_bytes()
+            ).decode("ascii")
+            return (
+                '<img src="data:image/png;base64,'
+                + encoded
+                + '" alt="NammaWeb">'
+            )
+        except Exception:
+            pass
+
+    # Safe visual fallback only if the asset is genuinely unavailable.
+    return '<span style="font-weight:800;font-size:1.08rem;color:#fff;">N</span>'
+
+
+# ============================================================
 # MAIN UI
 # ============================================================
 
@@ -5369,10 +5414,13 @@ def main():
     )
 
     with st.sidebar:
+        logo_html = get_nammaweb_logo_html()
         st.markdown(
-            """
+            f"""
             <div class="nm-sidebar-brand">
-                <div class="nm-brand-mark">M</div>
+                <div class="nm-brand-mark">
+                    {logo_html}
+                </div>
                 <div class="nm-brand-copy">
                     <div class="nm-brand-name">NammaWeb AI</div>
                     <div class="nm-brand-sub">Learning workspace</div>
