@@ -3,3 +3,5 @@ pdfplumber
 PyPDF2
 google-genai
 reportlab
+PyMuPDF
+pytesseract
