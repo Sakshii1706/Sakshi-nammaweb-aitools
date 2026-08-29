@@ -16,6 +16,8 @@ import fitz
 
 try:
     import pytesseract
+    if os.path.exists("/usr/bin/tesseract"):
+        pytesseract.pytesseract.tesseract_cmd = "/usr/bin/tesseract"
     from PIL import Image, ImageOps
     TESSERACT_AVAILABLE = True
 except Exception:
